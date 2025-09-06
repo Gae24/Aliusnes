@@ -6,6 +6,7 @@ use crate::w65c816::regsize::RegSize;
 pub enum Vector {
     Cop,
     Brk,
+    #[allow(dead_code)]
     Abort,
     Nmi,
     Irq,

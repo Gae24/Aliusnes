@@ -6,7 +6,9 @@ use crate::w65c816::{Cpu, W65C816};
 
 #[derive(Clone, Copy)]
 pub(crate) struct Meta {
+    #[allow(dead_code)]
     pub code: u8,
+    #[allow(dead_code)]
     mnemonic: &'static str,
     pub mode: AddressingMode,
 }
