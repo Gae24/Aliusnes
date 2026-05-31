@@ -29,7 +29,7 @@ pub struct Apu {
 }
 
 struct ApuBus {
-    aram: [u8; 0x10000],
+    aram: Box<[u8; 0x10000]>,
     apuio: [u8; 4],
     cpuio: [u8; 4],
     bootrom_enabled: bool,
@@ -43,7 +43,7 @@ impl Apu {
         Apu {
             spc700: Spc700::new(),
             bus: ApuBus {
-                aram: [0; 0x10000],
+                aram: vec![0; 0x10000].into_boxed_slice().try_into().unwrap(),
                 apuio: [0; 4],
                 cpuio: [0; 4],
                 bootrom_enabled: true,
