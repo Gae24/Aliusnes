@@ -94,7 +94,7 @@ impl<B: Bus> Spc700<B> {
         cpu.do_push(bus, cpu.program_counter.low_byte());
         cpu.do_push(bus, cpu.status.0);
 
-        cpu.program_counter = cpu.read_16(bus, 0xFFDE);
+        cpu.program_counter = cpu.read_word(bus, 0xFFDE);
         cpu.status.set_irq_enabled(false);
         cpu.status.set_break_(true);
     }
@@ -287,7 +287,7 @@ impl<B: Bus> Spc700<B> {
         if let AddressingMode::Absolute = mode {
             cpu.program_counter = value;
         } else {
-            cpu.program_counter = cpu.read_16(bus, value);
+            cpu.program_counter = cpu.read_word(bus, value);
         }
     }
 
@@ -532,7 +532,7 @@ impl<B: Bus> Spc700<B> {
         cpu.do_push(bus, cpu.program_counter.low_byte());
 
         let vector_addr = 0xFFDE - 2 * u16::from(INDEX);
-        cpu.program_counter = cpu.read_16(bus, vector_addr);
+        cpu.program_counter = cpu.read_word(bus, vector_addr);
     }
 
     pub fn tclr1(cpu: &mut Cpu, bus: &mut B, mode: AddressingMode) {

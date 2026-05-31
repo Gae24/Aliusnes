@@ -57,7 +57,10 @@ impl From<Address> for usize {
 }
 
 pub(crate) trait Bus {
-    fn peek_at(&self, addr: Address) -> Option<u8>;
+    #[allow(dead_code)]
+    fn peek_at(&self, _addr: Address) -> Option<u8> {
+        None
+    }
     fn read_and_tick(&mut self, addr: Address) -> u8;
     fn write_and_tick(&mut self, addr: Address, data: u8);
     fn add_io_cycles(&mut self, cycles: usize);

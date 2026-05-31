@@ -6,7 +6,7 @@ use crate::cart::info::Model;
 use crate::scheduler::{Event, Scheduler};
 
 mod dsp;
-pub mod spc700;
+mod spc700;
 
 #[cfg(feature = "apu")]
 static IPL_ROM: &[u8; 0x40] = include_bytes!("spc700/ipl_boot.rom");
@@ -55,7 +55,7 @@ impl Apu {
         }
     }
 
-    pub(crate) fn catch_up_to_master(&mut self, time: u64) {
+    fn catch_up_to_master(&mut self, time: u64) {
         let Apu {
             ref mut bus,
             ref mut spc700,
@@ -63,8 +63,8 @@ impl Apu {
         } = self;
 
         let target_time = match model {
-            Model::Ntsc => time as u128 * SPC700_CLOCK / NTSC_MASTER_CLOCK,
-            Model::Pal => time as u128 * SPC700_CLOCK / PAL_MASTER_CLOCK,
+            Model::Ntsc => u128::from(time) * SPC700_CLOCK / NTSC_MASTER_CLOCK,
+            Model::Pal => u128::from(time) * SPC700_CLOCK / PAL_MASTER_CLOCK,
         };
 
         while bus.cycles < target_time as u64 {
@@ -149,10 +149,6 @@ impl ApuBus {
 }
 
 impl Bus for ApuBus {
-    fn peek_at(&self, _addr: Address) -> Option<u8> {
-        todo!()
-    }
-
     fn read_and_tick(&mut self, addr: Address) -> u8 {
         self.cycles += 1;
         self.read(addr.offset)
