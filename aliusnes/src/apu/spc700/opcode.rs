@@ -5,9 +5,9 @@ use crate::bus::Bus;
 #[derive(Clone, Copy)]
 pub(crate) struct Meta {
     #[allow(dead_code)]
-    pub mnemonic: &'static str,
-    #[allow(dead_code)]
     pub code: u8,
+    #[allow(dead_code)]
+    mnemonic: &'static str,
     pub mode: AddressingMode,
 }
 

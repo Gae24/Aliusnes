@@ -47,7 +47,7 @@ impl Cpu {
         self.status.set_zero(value == 0);
     }
 
-    pub fn read_16<B: Bus>(&mut self, bus: &mut B, addr: u16) -> u16 {
+    pub fn read_word<B: Bus>(&self, bus: &mut B, addr: u16) -> u16 {
         u16::from_le_bytes([
             bus.read_and_tick(addr.into()),
             bus.read_and_tick(addr.wrapping_add(1).into()),
@@ -127,7 +127,7 @@ impl Cpu {
             AddressingMode::X => self.index_x = f(self, self.index_x),
             AddressingMode::Y => self.index_y = f(self, self.index_y),
             AddressingMode::AbsoluteBooleanBit => {
-                let addr_bit = u16::from_le_bytes([self.get_imm(bus), self.get_imm(bus)]);
+                let addr_bit = self.abs(bus);
 
                 let page = addr_bit & 0x1FFF;
                 let bit_pos = addr_bit >> 13;

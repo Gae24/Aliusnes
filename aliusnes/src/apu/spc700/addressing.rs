@@ -134,7 +134,7 @@ impl Cpu {
             AddressingMode::Psw => self.status.0,
             AddressingMode::Immediate => self.get_imm(bus),
             AddressingMode::AbsoluteBooleanBit => {
-                let addr_bit = u16::from_le_bytes([self.get_imm(bus), self.get_imm(bus)]);
+                let addr_bit = self.abs(bus);
                 let val = bus.read_and_tick((addr_bit & 0x1FFF).into());
 
                 val & 1 << (addr_bit >> 13)
