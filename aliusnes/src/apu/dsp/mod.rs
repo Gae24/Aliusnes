@@ -140,4 +140,7 @@ impl Dsp {
             _ => (),
         }
     }
+
+    #[allow(dead_code)]
+    pub(crate) fn output_sample(&mut self, _ram: &[u8]) {}
 }

@@ -75,6 +75,8 @@ impl Apu {
     pub(crate) fn handle_event(&mut self, scheduler: &mut Scheduler, time: u64) {
         self.catch_up_to_master(time);
 
+        // self.bus.dsp.output_sample(self.bus.aram.as_slice());
+
         let period = match self.model {
             Model::Ntsc => APU_EVENT_PERIOD_NTSC,
             Model::Pal => APU_EVENT_PERIOD_PAL,

@@ -23,6 +23,22 @@ bitfield! {
     }
 }
 
+bitfield! {
+    struct ControlBlock(u8) {
+        end: bool @ 0,
+        loop_sample: bool @ 1,
+        filter: u8 @ 2..=3,
+        left_shift: u8 @ 4..=7,
+    }
+}
+
+const FILTER_TABLE: [[f32; 2]; 4] = [
+    [0.0, 0.0],
+    [15.0 / 16.0, 0.0],
+    [61.0 / 32.0, 15.0 / 16.0],
+    [115.0 / 64.0, 13.0 / 16.0],
+];
+
 #[derive(Clone, Copy)]
 pub struct Voice {
     left_channel_volume: i8,
@@ -77,5 +93,48 @@ impl Voice {
             0x7 => self.gain = Gain(data),
             _ => unsafe { unreachable_unchecked() },
         }
+    }
+
+    #[allow(dead_code)]
+    fn sample_entry(&self, dir: u16) -> u16 {
+        dir * 0x100 + self.sample_source_entry as u16 * 4
+    }
+
+    #[allow(dead_code)]
+    fn decode_brr_block(encoded: [u8; 9], old: &mut f32, older: &mut f32) -> [i16; 16] {
+        // First block is a control block
+        let control = ControlBlock(encoded[0]);
+
+        let mut decoded = [0; 16];
+
+        let control_filter = control.filter() as usize;
+
+        // Samples are stored from encoded[1] to encoded[8]
+        for i in 0..16 {
+            // Sample values range from -8 to +7
+            // and are stored high-endian.
+            let sample_byte = encoded[1 + (i / 2)];
+            let nibble = (sample_byte >> (4 * ((i & 1) ^ 1))) & 0x0F;
+
+            // Sign extend from 4 bits to 16 bits.
+            let raw_sample: i16 = (((nibble as i8) << 4) >> 4).into();
+
+            // Apply left shift value to convert to 15bit sample.
+            // TODO when shift amount is > 12, it seems it behaves as
+            // shift=12 and nibble=(nibble SAR 3)
+            let shifted_sample = (raw_sample << control.left_shift()) >> 1;
+
+            // Apply control filter to the sample
+            let filtered = f32::from(shifted_sample)
+                + *old * FILTER_TABLE[control_filter][0]
+                + *older * FILTER_TABLE[control_filter][1];
+
+            *older = *old;
+            *old = filtered;
+
+            decoded[i] = filtered as i16;
+        }
+
+        decoded
     }
 }
